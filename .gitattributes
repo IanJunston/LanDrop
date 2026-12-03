@@ -1,0 +1,22 @@
+# 默认按文本处理，自动探测
+* text=auto
+
+# 源码与文档统一 LF，跨平台一致
+*.py    text eol=lf
+*.pyw   text eol=lf
+*.md    text eol=lf
+*.html  text eol=lf
+*.txt   text eol=lf
+*.json  text eol=lf
+.gitignore      text eol=lf
+.gitattributes  text eol=lf
+LICENSE         text eol=lf
+
+# Windows 脚本要 CRLF；bat 另需 GBK，避免 cmd 读中文乱码
+*.ps1   text eol=crlf
+*.bat   text eol=crlf working-tree-encoding=GBK
+
+# 二进制
+*.ico   binary
+*.exe   binary
+*.png   binary

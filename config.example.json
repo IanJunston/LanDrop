@@ -1,0 +1,11 @@
+{
+  "port": 8080,
+  "root": "shared",
+  "mode": "B",
+  "title": "LanDrop",
+  "password": "",
+  "max_upload_mb": 0,
+  "auto_open": true,
+  "smb_user": "",
+  "smb_share": "LanDrop"
+}

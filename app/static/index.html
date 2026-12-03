@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>LanDrop</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e6e8ec; --text:#1b1f24; --sub:#7a828c;
+    --accent:#2f6fed; --accent-soft:#eef3fe; --fold:#f0a92c; --radius:14px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+    font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 14px 48px}
+  header{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4c8dff,#2f6fed);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;
+    box-shadow:0 4px 12px rgba(47,111,237,.28)}
+  .h-title{font-size:17px;font-weight:650;letter-spacing:.2px}
+  .h-sub{font-size:12px;color:var(--sub);margin-top:1px}
+  .spacer{flex:1}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;color:#4a5260;font-size:16px}
+  .icon-btn:active{background:#eef0f4}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:0 1px 2px rgba(20,26,38,.04);overflow:hidden}
+  .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:11px 14px;border-bottom:1px solid var(--line);
+    font-size:13.5px}
+  .crumbs a{color:var(--accent);text-decoration:none;padding:2px 5px;border-radius:6px;cursor:pointer}
+  .crumbs a:hover{background:var(--accent-soft)}
+  .crumbs .sep{color:#c3c8d0;margin:0 1px}
+  .crumbs .cur{color:var(--text);font-weight:600;padding:2px 5px}
+
+  ul.list{list-style:none;margin:0;padding:0}
+  li.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #f0f1f4;cursor:pointer}
+  li.row:last-child{border-bottom:none}
+  li.row:active{background:#f7f8fa}
+  .ico{width:34px;height:34px;flex:0 0 34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .ico.dir{background:#fdf3e0;color:var(--fold)}
+  .ico.file{background:#eef2f8;color:#5b6675}
+  .meta{min-width:0;flex:1}
+  .name{font-size:14.5px;font-weight:520;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:12px;color:var(--sub);margin-top:1px}
+  .act{flex:0 0 auto;font-size:12.5px;color:var(--accent);padding:6px 10px;border-radius:8px;background:var(--accent-soft);
+    text-decoration:none;white-space:nowrap}
+  .act:active{opacity:.7}
+  .act.gray{color:#68717e;background:#f1f3f6}
+  .act.del{color:#dc2626;background:#fdeef0}
+  .act.del:active{opacity:.65}
+
+  .empty{padding:46px 16px;text-align:center;color:var(--sub);font-size:13.5px}
+  .foot{padding:12px 14px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;align-items:center;background:#fbfcfd}
+
+  .modal{position:fixed;inset:0;background:rgba(18,22,30,.45);display:none;align-items:center;justify-content:center;
+    padding:24px;z-index:20}
+  .modal.on{display:flex}
+  .sheet{background:#fff;border-radius:18px;padding:22px;text-align:center;max-width:320px;width:100%}
+  .sheet h3{margin:0 0 4px;font-size:15.5px}
+  .sheet p{margin:0 0 14px;font-size:12.5px;color:var(--sub);word-break:break-all}
+  .sheet img{width:200px;height:200px;border-radius:8px;border:1px solid var(--line)}
+  .sheet > button{margin-top:16px;width:100%;padding:11px;border:none;border-radius:11px;background:var(--accent);
+    color:#fff;font-size:14.5px;font-weight:600;cursor:pointer}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:#22272f;color:#fff;
+    padding:9px 16px;border-radius:10px;font-size:13px;opacity:0;transition:.22s;pointer-events:none;z-index:30}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .uploader{margin-top:14px}
+  .drop{padding:26px 16px;text-align:center;border:1.5px dashed #cfd6e0;border-radius:12px;margin:12px;cursor:pointer;
+    transition:.18s;background:#fbfcfd}
+  .drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .drop-ico{font-size:20px;color:var(--accent);line-height:1}
+  .drop-main{font-size:14.5px;font-weight:600;margin-top:6px}
+  .drop-sub{font-size:12px;color:var(--sub);margin-top:3px}
+  .up-item{padding:10px 14px;border-top:1px solid #f0f1f4}
+  .up-head{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+  .up-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .up-pct{color:var(--sub);flex:0 0 auto}
+  .bar{height:5px;background:#eef0f4;border-radius:3px;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .15s}
+  .up-item.done .bar i{background:#22c55e}
+  .up-item.done .up-pct{color:#16a34a}
+  .up-item.err .bar i{background:#ef4444}
+  .up-item.err .up-pct{color:#dc2626}
+
+  @media (max-width:420px){
+    .wrap{padding:12px 10px 40px}
+    li.row{padding:11px 12px;gap:10px}
+    .act{padding:6px 9px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">⌂</div>
+    <div>
+      <div class="h-title" id="title">文件站</div>
+      <div class="h-sub" id="subline">局域网共享 · 只读</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btnRefresh" title="刷新">⟳</button>
+    <button class="icon-btn" id="btnQr" title="二维码" style="margin-left:8px">▦</button>
+  </header>
+
+  <div class="panel">
+    <div class="crumbs" id="crumbs"></div>
+    <ul class="list" id="list"></ul>
+    <div class="foot"><span id="footInfo">—</span><span id="footPath"></span></div>
+  </div>
+
+  <div class="panel uploader">
+    <div class="drop" id="dropZone">
+      <div class="drop-ico">⬆</div>
+      <div class="drop-main">拖文件到这里，或点击选择</div>
+      <div class="drop-sub">统一放进「收件箱」，不会覆盖已有文件</div>
+      <input type="file" id="fileInput" multiple hidden>
+    </div>
+    <div id="upList"></div>
+  </div>
+</div>
+
+<div class="modal" id="qrModal">
+  <div class="sheet">
+    <h3>手机扫码直接进</h3>
+    <p id="qrUrl"></p>
+    <img id="qrImg" alt="二维码">
+    <button id="btnCloseQr">关闭</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = {path:"", items:[], canManage:false};
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800);
+}
+function fmtTime(ts){
+  const d=new Date(ts*1000), n=new Date(), p=x=>String(x).padStart(2,"0");
+  const sameDay=d.toDateString()===n.toDateString();
+  return sameDay ? `${p(d.getHours())}:${p(d.getMinutes())}` :
+         `${d.getFullYear()!==n.getFullYear()?d.getFullYear()+"-":""}${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function enc(p){ return encodeURIComponent(p); }
+function url(p, api){ return `/${api}?path=${enc(p)}`; }
+
+async function load(path){
+  $("#list").innerHTML = `<li class="empty">加载中…</li>`;
+  try{
+    const r = await fetch(url(path,"api/list"), {cache:"no-store"});
+    const d = await r.json();
+    if(!d.ok) throw new Error(d.error||"失败");
+    state.path = d.path; state.items = d.items;
+    renderCrumbs(d);
+    renderList(d);
+  }catch(e){
+    $("#list").innerHTML = `<li class="empty">打不开：${e.message}</li>`;
+    toast("加载失败");
+  }
+}
+
+function renderCrumbs(d){
+  const box = $("#crumbs"); box.innerHTML="";
+  const mk=(name,p,isCur)=>{
+    const el=document.createElement(isCur?"span":"a");
+    el.textContent=name;
+    el.className=isCur?"cur":"";
+    if(!isCur) el.onclick=()=>load(p);
+    return el;
+  };
+  box.appendChild(mk("根目录","",!d.path));
+  d.crumbs.forEach((c,i)=>{
+    const sep=document.createElement("span"); sep.className="sep"; sep.textContent="/";
+    box.appendChild(sep);
+    box.appendChild(mk(c.name,c.path,i===d.crumbs.length-1));
+  });
+}
+
+function renderList(d){
+  const ul=$("#list"); ul.innerHTML="";
+  if(!d.items.length){
+    ul.innerHTML = `<li class="empty">这里空空的</li>`;
+  }
+  let totalFile=0, totalSize=0;
+  d.items.forEach(it=>{
+    const li=document.createElement("li"); li.className="row";
+    const full = it.name;
+    const fullPath = d.path ? d.path+"/"+it.name : it.name;
+
+    const ico=document.createElement("div");
+    ico.className="ico "+(it.is_dir?"dir":"file");
+    ico.textContent = it.name==="_inbox" ? "📥" : (it.is_dir ? "📁" : fileIco(it.name));
+
+    const meta=document.createElement("div"); meta.className="meta";
+    const nm=document.createElement("div"); nm.className="name";
+    nm.textContent = it.name==="_inbox" ? "收件箱 · 大家传上来的" : it.name;
+    const sb=document.createElement("div"); sb.className="sub";
+    sb.textContent = it.is_dir
+      ? (it.name==="_inbox" ? `上传落点 · ${it.count||0} 个文件` : "文件夹")
+      : `${it.size_h} · ${fmtTime(it.mtime)}`;
+    meta.appendChild(nm); meta.appendChild(sb);
+
+    const act=document.createElement(it.is_dir?"span":"a");
+    act.className="act"+(it.is_dir?" gray":"");
+    if(it.is_dir){
+      act.textContent="进入";
+      li.onclick=()=>load(fullPath);
+    }else{
+      act.textContent="下载";
+      act.href=url(fullPath,"api/raw");
+      act.setAttribute("download", it.name);
+      totalFile++; totalSize+=it.size;
+    }
+    li.appendChild(ico); li.appendChild(meta); li.appendChild(act);
+    if(state.canManage && d.path === "_inbox"){
+      const del = document.createElement("span");
+      del.className = "act del";
+      del.textContent = "删";
+      del.onclick = (e) => {
+        e.stopPropagation();
+        if(confirm("删除「" + it.name + "」？")) delItem(fullPath);
+      };
+      li.appendChild(del);
+    }
+    ul.appendChild(li);
+  });
+  // 文件夹不参与统计
+  $("#footInfo").textContent = `${d.items.length} 项` + (totalFile?` · ${totalFile} 个文件 ${fmtBytes(totalSize)}`:"");
+  const fp = $("#footPath");
+  fp.innerHTML = "";
+  if(d.path){
+    const btn = document.createElement("span");
+    btn.id = "zipBtn"; btn.className = "act"; btn.style.cursor = "pointer";
+    btn.textContent = "打包 ZIP";
+    btn.onclick = () => { location.href = url(d.path, "api/zip"); };
+    fp.appendChild(btn);
+  }
+  if(state.canManage && d.path === "_inbox"){
+    const clr = document.createElement("span");
+    clr.className = "act del"; clr.style.cursor = "pointer"; clr.style.marginLeft = "8px";
+    clr.textContent = "清空";
+    clr.onclick = async () => {
+      if(!confirm("清空整个收件箱？删除后不可恢复")) return;
+      const r = await fetch("/api/clear_inbox", {method:"DELETE"});
+      const j = await r.json();
+      if(j.ok){ toast("已清空 " + j.removed + " 项"); load("_inbox"); }
+      else toast(j.error || "清空失败");
+    };
+    fp.appendChild(clr);
+  }
+}
+
+async function delItem(p){
+  try{
+    const r = await fetch("/api/item?path=" + encodeURIComponent(p), {method:"DELETE"});
+    const d = await r.json();
+    if(d.ok){ toast("已删除"); load("_inbox"); }
+    else toast(d.error || "删除失败");
+  }catch(e){ toast("删除失败"); }
+}
+function fileIco(n){
+  const e=(n.split(".").pop()||"").toLowerCase();
+  if(["jpg","jpeg","png","gif","webp","bmp","svg","heic"].includes(e)) return "🖼";
+  if(["mp4","mkv","mov","avi","webm"].includes(e)) return "🎬";
+  if(["mp3","flac","wav","m4a","aac"].includes(e)) return "🎵";
+  if(["pdf"].includes(e)) return "📕";
+  if(["zip","rar","7z","gz","tar"].includes(e)) return "🗜";
+  if(["doc","docx"].includes(e)) return "📘";
+  if(["xls","xlsx","csv"].includes(e)) return "📗";
+  if(["ppt","pptx"].includes(e)) return "📙";
+  if(["py","js","ts","html","css","java","c","cpp","md","json","txt"].includes(e)) return "📄";
+  return "📄";
+}
+function fmtBytes(n){
+  const u=["B","KB","MB","GB"]; let f=n,i=0;
+  while(f>=1024&&i<u.length-1){f/=1024;i++}
+  return (i?f.toFixed(1):f)+" "+u[i];
+}
+
+/* ---------- 上传 ---------- */
+const drop = $("#dropZone"), fileInput = $("#fileInput"), upList = $("#upList");
+
+drop.onclick = () => fileInput.click();
+fileInput.onchange = () => { [...fileInput.files].forEach(uploadOne); fileInput.value = ""; };
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); e.stopPropagation(); drop.classList.add("over");
+}));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => {
+  e.preventDefault(); e.stopPropagation();
+  if(ev === "dragleave" && drop.contains(e.relatedTarget)) return;
+  drop.classList.remove("over");
+}));
+drop.addEventListener("drop", e => {
+  const files = [...(e.dataTransfer.files || [])];
+  files.forEach(uploadOne);
+});
+
+function fmtB(n){
+  const u=["B","KB","MB","GB"]; let f=n,i=0;
+  while(f>=1024&&i<u.length-1){f/=1024;i++}
+  return (i?f.toFixed(1):f)+" "+u[i];
+}
+
+function uploadOne(file){
+  const item = document.createElement("div");
+  item.className = "up-item";
+  item.innerHTML = `<div class="up-head"><span class="up-name"></span><span class="up-pct">0%</span></div><div class="bar"><i></i></div>`;
+  item.querySelector(".up-name").textContent = file.name;
+  upList.prepend(item);
+
+  const pct = item.querySelector(".up-pct");
+  const bar = item.querySelector(".bar i");
+  const xhr = new XMLHttpRequest();
+  xhr.open("PUT", "/api/upload?name=" + encodeURIComponent(file.name));
+  xhr.upload.onprogress = e => {
+    if(!e.lengthComputable) return;
+    const p = Math.min(100, Math.round(e.loaded / e.total * 100));
+    pct.textContent = p + "%  " + fmtB(e.loaded) + " / " + fmtB(e.total);
+    bar.style.width = p + "%";
+  };
+  xhr.onload = () => {
+    if(xhr.status === 200){
+      item.classList.add("done");
+      pct.textContent = "完成";
+      bar.style.width = "100%";
+      toast("已上传：" + file.name);
+      if(state.path === "" || state.path === "_inbox") load(state.path);
+    }else{
+      item.classList.add("err");
+      pct.textContent = "失败 " + xhr.status;
+      toast("上传失败：" + file.name);
+    }
+  };
+  xhr.onerror = () => {
+    item.classList.add("err");
+    pct.textContent = "连接中断";
+    toast("上传中断：" + file.name);
+  };
+  xhr.send(file);
+}
+
+
+$("#btnRefresh").onclick=()=>{ load(state.path); toast("已刷新"); };
+$("#btnQr").onclick=async()=>{
+  $("#qrImg").src="/api/qr?t="+Date.now();
+  $("#qrUrl").textContent=location.origin;
+  $("#qrModal").classList.add("on");
+};
+$("#btnCloseQr").onclick=()=>$("#qrModal").classList.remove("on");
+$("#qrModal").onclick=e=>{ if(e.target.id==="qrModal") e.currentTarget.classList.remove("on"); };
+
+(async()=>{
+  try{
+    const c=await (await fetch("/api/config")).json();
+    if(c.title){ $("#title").textContent=c.title; document.title=c.title; }
+    state.canManage = !!c.can_manage;
+    $("#subline").textContent = `局域网共享 · ${c.mode==="A"?"完全开放":"只读共享"}`;
+  }catch(e){}
+  load("");
+})();
+</script>
+</body>
+</html>

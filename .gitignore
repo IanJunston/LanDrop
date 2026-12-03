@@ -1,0 +1,34 @@
+# ---- 运行产物 ----
+shared/
+config.json
+config.json.tmp
+*.log
+qr*.png
+
+# ---- 控制台运行时生成 ----
+连共享.bat
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+*.spec
+
+# ---- 本机私有 / Agent 工具目录 ----
+.skills/
+Ian上传/
+.runtime/
+.Plugins/
+temp/
+
+# ---- 编辑器与系统 ----
+.vscode/
+.idea/
+*.swp
+Thumbs.db
+desktop.ini
+.DS_Store
