@@ -11,6 +11,10 @@ Day-to-day work goes under `[Unreleased]`; on release it becomes `[x.y.z] - date
 
 ## [Unreleased]
 
+### Docs
+
+- Pre-release review: bilingual README and CHANGELOG checked, commands and links verified
+
 <!-- append changes for the next release here -->
 
 ## [0.1.0] - 2026-12-03
